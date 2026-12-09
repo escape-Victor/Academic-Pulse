@@ -11,13 +11,12 @@ from scrapers.science import ScienceScraper
 from scrapers.cell import CellScraper 
 # from scrapers.acm import ACMScraper
 
-# === 配置区 ===
-ZJU_ID = "YOUR_ID"
-ZJU_PWD = "YOUR_PASSWORD"
+CONFIG_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "config", "settings.yaml")
 
 def load_config():
-    config_path = os.path.join("config", "settings.yaml")
-    with open(config_path, "r", encoding="utf-8") as f:
+    if not os.path.isfile(CONFIG_PATH):
+        raise FileNotFoundError("请先将 config/settings.example.yaml 复制为 config/settings.yaml，并填写本地配置。")
+    with open(CONFIG_PATH, "r", encoding="utf-8") as f:
         return yaml.safe_load(f)
 
 def format_original_text(text):
@@ -82,6 +81,10 @@ def save_to_markdown(article_data, ai_analysis):
 
 def main():
     config = load_config()
+    user = config.get("user") or {}
+    zju_id, zju_pwd = user.get("zju_id"), user.get("zju_pwd")
+    if not isinstance(zju_id, str) or not zju_id.strip() or not isinstance(zju_pwd, str) or not zju_pwd.strip():
+        raise ValueError("请在本地 config/settings.yaml 中以带引号的字符串填写 user.zju_id 和 user.zju_pwd。")
     ai_engine = LLMEngine(config['ai'])
     
     print("🚀 启动 Academic Pulse (Anti-Bot Pro)...")
@@ -123,10 +126,10 @@ def main():
             if "login" in page.url:
                 page.wait_for_selector("input[type='password']", timeout=10000)
                 if page.locator("input[name='username']").count() > 0:
-                    page.fill("input[name='username']", ZJU_ID)
+                    page.fill("input[name='username']", zju_id)
                 else:
-                    page.locator("input[type='text']").first.fill(ZJU_ID)
-                page.fill("input[type='password']", ZJU_PWD)
+                    page.locator("input[type='text']").first.fill(zju_id)
+                page.fill("input[type='password']", zju_pwd)
                 
                 if page.locator("#dl").count() > 0: page.click("#dl")
                 else: page.press("input[type='password']", "Enter")
