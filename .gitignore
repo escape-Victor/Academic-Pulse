@@ -1,6 +1,4 @@
-```text
-    .venv/
-    __pycache__/
-    output/
-    config/settings.yaml
-    ```
+.venv/
+__pycache__/
+/output/
+/config/settings.yaml
