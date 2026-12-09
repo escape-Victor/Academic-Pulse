@@ -41,7 +41,8 @@ Academic_Pulse/
    playwright install msedge
    ```
 2. **配置信息**：
-   在 `main.py` 中配置 ZJU 凭证，并在 `config/settings.yaml` 中设置 AI API 地址。
+   将 `config/settings.example.yaml` 复制为 `config/settings.yaml`。只在这个被 Git 忽略的本地文件中填写 `user.zju_id` 和 `user.zju_pwd`（使用带引号的字符串），并设置 `ai.api_url` 和 `ai.model`。
+   已经克隆过仓库的用户，请先备份现有的本地配置再更新代码，避免丢失 AI 和期刊设置。不要复用曾公开的密码，也不要强制添加本地配置文件。
 3. **启动程序**：
    ```bash
    python gui.py
