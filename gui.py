@@ -1,13 +1,10 @@
 import tkinter as tk
 from tkinter import ttk, scrolledtext, messagebox
 import yaml
-import os
 import threading
 import sys
 import datetime
-from main import main as run_scraper_logic
-
-CONFIG_PATH = os.path.join("config", "settings.yaml")
+from main import CONFIG_PATH, load_config, main as run_scraper_logic
 
 class RedirectText(object):
     def __init__(self, text_ctrl):
@@ -26,14 +23,12 @@ class AcademicPulseGUI:
         self.create_widgets()
 
     def load_config(self):
-        if not os.path.exists(CONFIG_PATH): return {}
-        with open(CONFIG_PATH, "r", encoding="utf-8") as f:
-            conf = yaml.safe_load(f)
-            # 确保所有期刊的默认结构存在
-            for j in ['science', 'nature', 'cell', 'acm']:
-                if j not in conf['journals']:
-                    conf['journals'][j] = {'enabled': False, 'mode': 'skim', 'count': 3, 'content_type': 'research'}
-            return conf
+        conf = load_config()
+        # 确保所有期刊的默认结构存在
+        for j in ['science', 'nature', 'cell', 'acm']:
+            if j not in conf['journals']:
+                conf['journals'][j] = {'enabled': False, 'mode': 'skim', 'count': 3, 'content_type': 'research'}
+        return conf
 
     def save_config(self):
         # 遍历所有 Tab，保存各自的配置
@@ -144,5 +139,10 @@ class AcademicPulseGUI:
 
 if __name__ == "__main__":
     root = tk.Tk()
-    app = AcademicPulseGUI(root)
+    try:
+        app = AcademicPulseGUI(root)
+    except FileNotFoundError as exc:
+        messagebox.showerror("缺少本地配置", str(exc), parent=root)
+        root.destroy()
+        sys.exit(1)
     root.mainloop()
