@@ -1,0 +1,16 @@
+# Copy to config/settings.yaml and edit that local file only.
+ai:
+  api_url: "http://localhost:11434/api/generate"
+  model: "qwen2.5:1.5b"
+journals:
+  science: {enabled: true, mode: skim, count: 3, content_type: research}
+  nature: {enabled: true, mode: skim, count: 3, content_type: research}
+  cell: {enabled: true, mode: skim, count: 3, content_type: research}
+  acm: {enabled: false, mode: skim, count: 3, content_type: research}
+  acm_top_conf: {enabled: false, mode: skim, count: 3, keywords: []}
+schedule:
+  enable_startup: false
+  run_time: "09:00"
+user:
+  zju_id: ""
+  zju_pwd: ""
